@@ -1,10 +1,10 @@
-Wbe-projektin todo harjoituspaketti.
+Todo - tehtäväpaketti. 
 
-Tehtävät tehtyinä:
+Tehty osat 1-8. 
 
-1, 2, 3, 4.
+Koodia pääsee ajamaan seuraavasti:
+(server - kansio, localhost:3001)
+npm run devStart
+npm run test
 
-
----------
-npm run dev - React (5432)
-npm run devStart - Tietokannat (3001)
+npm run dev (root kansio).

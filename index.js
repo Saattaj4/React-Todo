@@ -1,67 +1,33 @@
 import express from 'express'
 import cors from 'cors'
-import pkg from 'pg'
+import dotenv from 'dotenv'
+import todoRouter from './server/routers/todoRouter.js'
+import userRouter from './server/routers/userRouter.js'
 
-const port = 3001
-const { Pool } = pkg
+dotenv.config()
+
+const enviroment = process.env.NODE_ENV
+
+const port = process.env.PORT || 3001
 
 const app = express()
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({extended: false}))
 
-const pool = new Pool({
-  user: 'postgres',
-  host: 'localhost',
-  database: 'Schema.sql',
-  password: 'tissit',
-  port: 5432
-})
+app.use('/', todoRouter)
+app.use('/user', userRouter)
 
-app.get('/', (req, res) => {
-  pool.query('SELECT * FROM task', (err, result) => {
-	if (err) {
-	  return res.status(500).json({ error: err.message })
-	}
-	res.status(200).json(result.rows)
-  })
-})
-
-// POST
-app.post('/create', (req, res) => {
- const { task } = req.body
- if (!task) {
- return res.status(400).json({error: 'Task is required'})
- }
-  pool.query('insert into task (description) values ($1) returning *', [task.description],
-  (err, result) => {
- if (err) {
- return res.status(500).json({error: err.message})
- }
- res.status(201).json({id: result.rows[0].id, description: task.description})
- })
-})
-
-
-// DELETE
-app.delete('/delete/:id', (req, res) => {
- const { id } = req.params
-  console.log(`Deleting task with id: ${id}`)
- pool.query('delete from task WHERE id = $1',
- [id], (err, result) => {
- if (err) {
- console.error(err.message)
- return res.status(500).json({error: err.message})
- }
- if (result.rowCount === 0) {
- return res.status(404).json({error: 'Task not found'})
- }
- return res.status(200).json({id:id})
- })
-})
 
 // Port listener
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`)
-})
+app.listen(port)
 
+app.use((err,req,res,next) => {
+ const statusCode = err.status || 500
+ res.status(statusCode).json({
+ error: {
+ message: err.message,
+ status: statusCode
+ }
+ })
+})
